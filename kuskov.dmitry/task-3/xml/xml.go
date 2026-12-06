@@ -10,16 +10,29 @@ import (
 	"golang.org/x/net/html/charset"
 )
 
+type Value float64
+
+func (value *Value) UnmarshalText(text []byte) error {
+	parsed, err := strconv.ParseFloat(strings.ReplaceAll(string(text), ",", "."), 64)
+	if err != nil {
+		return fmt.Errorf("parse value %q: %w", string(text), err)
+	}
+
+	*value = Value(parsed)
+
+	return nil
+}
+
 type Currency struct {
-	NumCode  int     `json:"num_code"`
-	CharCode string  `json:"char_code"`
-	Value    float64 `json:"value"`
+	NumCode  int    `json:"num_code"`
+	CharCode string `json:"char_code"`
+	Value    Value  `json:"value"`
 }
 
 type valute struct {
 	NumCode  int    `xml:"NumCode"`
 	CharCode string `xml:"CharCode"`
-	Value    string `xml:"Value"`
+	Value    Value  `xml:"Value"`
 }
 
 type rates struct {
@@ -48,15 +61,10 @@ func Load(path string) ([]Currency, error) {
 	currencies := make([]Currency, 0, len(source.Valutes))
 
 	for _, valute := range source.Valutes {
-		value, err := strconv.ParseFloat(strings.ReplaceAll(valute.Value, ",", "."), 64)
-		if err != nil {
-			return nil, fmt.Errorf("parse value %q: %w", valute.Value, err)
-		}
-
 		currencies = append(currencies, Currency{
 			NumCode:  valute.NumCode,
 			CharCode: valute.CharCode,
-			Value:    value,
+			Value:    valute.Value,
 		})
 	}
 

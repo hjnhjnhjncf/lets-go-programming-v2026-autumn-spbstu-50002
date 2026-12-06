@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"flag"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -29,10 +30,24 @@ func main() {
 		return currencies[i].Value > currencies[j].Value
 	})
 
+	must(writeJSON(cfg.Output, currencies))
+}
+
+func writeJSON(path string, currencies []xml.Currency) error {
 	data, err := json.MarshalIndent(currencies, "", "    ")
-	must(err)
-	must(os.MkdirAll(filepath.Dir(cfg.Output), dirPerm))
-	must(os.WriteFile(cfg.Output, data, filePerm))
+	if err != nil {
+		return fmt.Errorf("marshal currencies: %w", err)
+	}
+
+	if err := os.MkdirAll(filepath.Dir(path), dirPerm); err != nil {
+		return fmt.Errorf("create output directory for %q: %w", path, err)
+	}
+
+	if err := os.WriteFile(path, data, filePerm); err != nil {
+		return fmt.Errorf("write %q: %w", path, err)
+	}
+
+	return nil
 }
 
 func must(err error) {
