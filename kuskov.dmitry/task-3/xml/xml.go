@@ -61,11 +61,7 @@ func Load(path string) ([]Currency, error) {
 	currencies := make([]Currency, 0, len(source.Valutes))
 
 	for _, valute := range source.Valutes {
-		currencies = append(currencies, Currency{
-			NumCode:  valute.NumCode,
-			CharCode: valute.CharCode,
-			Value:    valute.Value,
-		})
+		currencies = append(currencies, Currency(valute))
 	}
 
 	return currencies, nil
